@@ -1,12 +1,9 @@
-# 🧪 Test Design — Carpool Feature
-
-**TripleTen QA Engineering Bootcamp**
-👤 Luis Manco
+# Test Design — Carpool Feature
 
 [![Test Design](https://img.shields.io/badge/Test%20Design-Equivalence%20%26%20BVA-2E5FA3?style=flat-square)](.)
 [![Status](https://img.shields.io/badge/Status-Complete-green?style=flat-square)](.)
-[![Test Cases](https://img.shields.io/badge/Test%20Cases%20Designed-7-blue?style=flat-square)](.)
-[![Gray Areas](https://img.shields.io/badge/Gray%20Areas%20Found-3-orange?style=flat-square)](.)
+[![Test Cases Designed](https://img.shields.io/badge/Test%20Cases-7-blue?style=flat-square)](.)
+[![Gray Areas](https://img.shields.io/badge/Gray%20Areas-3-orange?style=flat-square)](.)
 
 🇺🇸 [English](#-english) · 🇪🇸 [Español](#-español)
 
@@ -14,130 +11,178 @@
 
 ## 🇺🇸 English
 
-### Project Description
+### The Problem
 
-This project focuses on **test design** — not test execution. The goal was to analyze the functional requirements for the **Carpool** feature of Urban Routes, apply industry-standard design techniques, and produce professional test documentation before a single test is run.
+**Urban Routes** was building a Carpool feature — but the requirements had holes.
 
-The most significant output beyond the test cases is the identification of **3 requirement ambiguities (gray areas)** — gaps in the specification that would cause inconsistent behavior if left unaddressed.
+The spec defined speed ranges by departure time, but midnight (`00:00`) belonged to two different ranges. It defined trip cost calculations, but didn't say what happens when origin and destination are the same (a 0 km trip). And it never answered whether the fare is locked at pickup or recalculated if the trip crosses time boundaries.
 
-### Techniques Applied
+These aren't edge cases you catch during execution. **These are specification failures that guarantee bugs before a single line of code is written.**
 
-| Technique | Applied To |
+This project is about finding those holes *before* development, not after.
+
+### Why This Matters
+
+Ambiguous requirements don't just cause bugs — they cause **inconsistent behavior across users**. Two developers implement the same feature two different ways because the spec is unclear. One charges $4.80, another charges $7.80 for the same trip at the same time. Users compare prices, see inconsistency, and trust is gone.
+
+The cost of fixing a requirement ambiguity after release is **10–100x** more than catching it during design.
+
+### The Approach — Scope & Cuts
+
+I applied three test design techniques to the Carpool requirements — no test execution, no browser, no automation. Pure analysis:
+
+| Technique | Applied To | What It Found |
+|---|---|---|
+| **Equivalence Partitioning** | `Name` and `Last Name` fields (driver's license form) | 4 valid classes · 10 invalid classes |
+| **Boundary Value Analysis** | 5 speed ranges by departure time | Overlapping boundary at `00:00` |
+| **Gray Area Identification** | Full requirement spec | 3 ambiguities requiring clarification |
+
+**What was cut:**
+- No test execution — this is pre-code design, not post-code validation
+- No UI — the design applies to the backend logic, not the interface
+- No automation — automation comes after the design is validated
+
+> 7 test cases, 3 gray areas. If this looks small, it's because the real value is in what wasn't tested yet — the ambiguities that need to be resolved first.
+
+### Tools — Chosen by Need
+
+| Technique | Why, Not Just What |
 |---|---|
-| **Equivalence Partitioning** | `Name` and `Last Name` fields — driver's license form |
-| **Boundary Value Analysis** | 5 speed ranges by departure time |
-| **Gray Area Identification** | Requirement gaps requiring clarification before testing |
+| **Equivalence Partitioning** | Chosen because `Name` and `Last Name` have defined length/character rules — a textbook case for partitioning valid vs. invalid inputs. |
+| **Boundary Value Analysis** | Chosen because the spec defines 5 discrete speed ranges with exact time boundaries — the classic BVA scenario. |
+| **Gray Area Analysis** | Chosen because ambiguous specs are the #1 source of bugs in features with calculation logic. Active requirement critique prevents downstream defects. |
 
-### Artifacts Produced
+No fancy test management tool. No framework. Just the techniques that matched the problem.
 
-| Artifact | Count | Details |
+### How It Was Broken Down
+
+3 independent analysis sessions, each completable in one sitting:
+
+1. **Name/Last Name equivalence classes** — analyze field rules, partition valid/invalid, document reasoning
+2. **Speed boundary analysis + test case calculations** — identify boundary overlaps, calculate costs for 7 scenarios
+3. **Gray area documentation** — review the full spec for ambiguities, formalize 3 findings with risks
+
+Each session produced a standalone artifact (`test-cases/analysis/`). No dependency between them — they could be done in any order.
+
+### The Results
+
+| Metric | Value |
+|---|---|
+| Valid equivalence classes | 4 |
+| Invalid equivalence classes | 10 |
+| Test cases designed (with calculations) | 7 |
+| Requirement ambiguities (gray areas) | 3 |
+| Bugs prevented by catching these pre-development | Unknown, but each gray area = a potential production bug |
+
+**The 3 Gray Areas That Matter Most:**
+
+| ID | Ambiguity | If Unaddressed |
 |---|---|---|
-| Equivalence class analyses | 2 | Name/Last Name fields · Speed ranges by time |
-| Valid (positive) classes | 4 | 2 per field group |
-| Invalid (negative) classes | 10 | 5 per field group |
-| Test cases designed | 7 | p-1 to p-7, with explicit cost calculations |
-| Gray areas documented | 3 | GA-01 to GA-03 |
+| **GA-01** | `00:00` appears in range A (00:01–08:00) AND range B (22:01–00:00) | Two different fares depending on which developer implemented the logic |
+| **GA-02** | No definition for origin = destination (0 km trip) | User books a trip that can't be priced — app shows $0.00 or errors out |
+| **GA-03** | Fare lock at departure vs. recalculation across time ranges | User sees one price at booking, another at trip end |
 
-### Test Cases Overview
-
-| TC | Scenario | Time Range | Speed | Calculation |
-|---|---|---|---|---|
-| p-1 | Carpool trip cost | 18:01–22:00 | 25 km/h | 1.4 km ÷ 25 = 3.36 min · × $2.00 = **$6.72** |
-| p-2 | Carpool trip cost | 00:01–08:00 | 45 km/h | 2.4 km ÷ 45 = 3.20 min · × $1.50 = **$4.80** |
-| p-3 | Carpool trip cost | 08:01–12:00 | 30 km/h | 1.4 km ÷ 30 = 2.80 min · × $2.00 = **$5.60** |
-| p-4 | Carpool trip cost | 12:01–18:00 | 40 km/h | 2.6 km ÷ 40 = 3.90 min · × $2.00 = **$7.80** |
-| p-5 | Switch transport type to Carpool | 08:01–12:00 | 30 km/h | 2.9 km ÷ 30 = 5.80 min · × $2.00 = **$11.60** |
-| p-6 | Distance = 0 km (same origin & destination) | 08:01–12:00 | — | 0 km → **gray area** |
-| p-7 | Carpool trip cost | 22:01–00:00 | 45 km/h | 1.3 km ÷ 45 = 1.73 min · × $1.50 = **$2.60** |
-
-### Gray Areas Identified
-
-| ID | Ambiguity | Risk |
-|---|---|---|
-| GA-01 | `00:00` appears in both range A (00:01–08:00) and range B (22:01–00:00) | Undefined boundary owner |
-| GA-02 | No requirement defines behavior when origin = destination (0 km trip) | Booking flow undefined |
-| GA-03 | Requirements don't specify if fare is locked at departure or recalculated if trip crosses time ranges | Cost discrepancy risk |
+All documented in `test-cases/analysis/` with full reasoning.
 
 ### Project Files
 
-| File | Description |
+| File | What It Contains |
 |---|---|
-| `test-cases/sprint2_test_design_bilingual.xlsx` | Full workbook: Index · EC Part 1 (Name/Last Name) · EC Part 2 (Speed ranges) · Test Cases · Gray Areas — all bilingual EN/ES |
-| `test-cases/analysis/` | Markdown documents: equivalence class analyses and gray area breakdown |
+| `test-cases/sprint2_test_design_bilingual.xlsx` | Full workbook: Index, EC analyses, 7 test cases with cost calculations, gray area documentation — all bilingual EN/ES |
+| `test-cases/analysis/` | Markdown documents: equivalence class breakdowns and gray area deep dives |
 
-### Skills Demonstrated
+---
 
-- ✅ Requirements analysis and breakdown
-- ✅ Equivalence partitioning — valid and invalid classes
-- ✅ Boundary value analysis — lower and upper boundaries per class
-- ✅ Explicit test calculations (distance · speed · cost)
-- ✅ Gray area identification and formal documentation
-- ✅ Proactive communication of requirement gaps
+### The Professional Story — One Paragraph for Interviews
+
+> "In my second project, I didn't execute a single test. I analyzed the requirements for a carpool feature that had critical ambiguities: the same time (midnight) belonged to two different speed ranges, and there was no definition for what happens when origin and destination are the same. I applied equivalence partitioning for the form fields, boundary value analysis for the speed ranges, and documented 3 formal gray areas. The result wasn't bugs found — it was bugs prevented before a single line of code was written. That's test design: finding holes in the specification before they reach production."
 
 ---
 
 ## 🇪🇸 Español
 
-### Descripción del Proyecto
+### El Problema
 
-Este proyecto se centra en el **diseño de pruebas** — no en la ejecución. El objetivo fue analizar los requisitos funcionales de la función **Compartir un automóvil** de Urban Routes, aplicar técnicas de diseño estándar de la industria, y producir documentación profesional antes de ejecutar una sola prueba.
+**Urban Routes** estaba construyendo una función de viaje compartido — pero los requisitos tenían agujeros.
 
-El resultado más significativo, más allá de los casos de prueba, es la identificación de **3 ambigüedades en los requisitos (zonas grises)** — brechas en la especificación que causarían comportamiento inconsistente si no se abordan.
+La especificación definía rangos de velocidad según la hora de salida, pero la medianoche (`00:00`) pertenecía a dos rangos distintos. Definía cálculos de costo del viaje, pero no decía qué pasa cuando el origen y el destino son el mismo (un viaje de 0 km). Y nunca respondía si la tarifa se congela al iniciar el viaje o se recalcula si cruza franjas horarias.
 
-### Técnicas Aplicadas
+Estos no son casos límite que se atrapan durante la ejecución. **Son fallas en la especificación que garantizan bugs antes de escribir una sola línea de código.**
 
-| Técnica | Aplicada en |
+Este proyecto es sobre encontrar esos agujeros *antes* del desarrollo, no después.
+
+### Por Qué Importa
+
+Los requisitos ambiguos no solo causan bugs — causan **comportamiento inconsistente entre usuarios**. Dos desarrolladores implementan la misma funcionalidad de dos maneras porque la especificación no es clara. Uno cobra $4.80, otro cobra $7.80 por el mismo viaje a la misma hora. Los usuarios comparan precios, ven inconsistencias, y la confianza se pierde.
+
+El costo de corregir una ambigüedad en los requisitos después del lanzamiento es **10–100x** mayor que detectarla durante el diseño.
+
+### El Enfoque — Alcance y Recortes
+
+Apliqué tres técnicas de diseño de pruebas a los requisitos de viaje compartido — sin ejecución de pruebas, sin navegador, sin automatización. Análisis puro:
+
+| Técnica | Aplicada a | Lo que encontró |
+|---|---|---|
+| **Clases de Equivalencia** | Campos `Nombre` y `Apellido` (formulario de licencia) | 4 clases válidas · 10 clases inválidas |
+| **Análisis de Valores Límite** | 5 rangos de velocidad por hora de salida | Límite superpuesto en `00:00` |
+| **Identificación de Zonas Grises** | Especificación completa | 3 ambigüedades que requieren aclaración |
+
+**Lo que se recortó:**
+- Sin ejecución de pruebas — esto es diseño previo al código, no validación posterior
+- Sin UI — el diseño aplica a la lógica del backend, no a la interfaz
+- Sin automatización — la automatización viene después de validar el diseño
+
+> 7 casos de prueba, 3 zonas grises. Si parece poco, es porque el valor real está en lo que aún no se probó — las ambigüedades que deben resolverse primero.
+
+### Stack — Elegido por Necesidad
+
+| Técnica | Por Qué, No Solo Qué |
 |---|---|
-| **Clases de Equivalencia** | Campos `Nombre` y `Apellido` — formulario de licencia de conducir |
-| **Análisis de Valores Límite** | 5 rangos de velocidad según hora de salida |
-| **Identificación de Zonas Grises** | Brechas en los requisitos que requieren clarificación |
+| **Clases de Equivalencia** | Elegida porque `Nombre` y `Apellido` tienen reglas definidas de longitud/caracteres — un caso clásico para particionar entradas válidas e inválidas. |
+| **Análisis de Valores Límite** | Elegida porque la especificación define 5 rangos de velocidad con límites de tiempo exactos — el escenario BVA por excelencia. |
+| **Análisis de Zonas Grises** | Elegida porque las especificaciones ambiguas son la fuente #1 de bugs en funciones con lógica de cálculo. La crítica activa de requisitos previene defectos posteriores. |
 
-### Artefactos Producidos
+Sin herramienta fancy de gestión de pruebas. Sin framework. Solo las técnicas que coincidían con el problema.
 
-| Artefacto | Cantidad | Detalles |
+### Cómo se Fragmentó
+
+3 sesiones de análisis independientes, cada una completable en una sentada:
+
+1. **Clases de equivalencia de Nombre/Apellido** — analizar reglas del campo, particionar válido/inválido, documentar razonamiento
+2. **Análisis de valores límite + cálculos de casos de prueba** — identificar superposiciones de límites, calcular costos para 7 escenarios
+3. **Documentación de zonas grises** — revisar la especificación completa en busca de ambigüedades, formalizar 3 hallazgos con riesgos
+
+Cada sesión produjo un artefacto independiente (`test-cases/analysis/`). Sin dependencias entre ellas.
+
+### Los Resultados
+
+| Métrica | Valor |
+|---|---|
+| Clases de equivalencia válidas | 4 |
+| Clases de equivalencia inválidas | 10 |
+| Casos de prueba diseñados (con cálculos) | 7 |
+| Ambigüedades en requisitos (zonas grises) | 3 |
+| Bugs prevenidos por detectarlos pre-desarrollo | Desconocido, pero cada zona gris = un bug potencial en producción |
+
+**Las 3 Zonas Grises que Más Importan:**
+
+| ID | Ambigüedad | Si No se Aborda |
 |---|---|---|
-| Análisis de clases de equivalencia | 2 | Campos Nombre/Apellido · Rangos de velocidad por hora |
-| Clases válidas (positivas) | 4 | 2 por grupo de campos |
-| Clases inválidas (negativas) | 10 | 5 por grupo de campos |
-| Casos de prueba diseñados | 7 | p-1 a p-7, con cálculos explícitos de costo |
-| Zonas grises documentadas | 3 | GA-01 a GA-03 |
+| **GA-01** | `00:00` aparece en el rango A (00:01–08:00) Y en el rango B (22:01–00:00) | Dos tarifas diferentes según qué desarrollador implementó la lógica |
+| **GA-02** | No hay definición para origen = destino (viaje de 0 km) | El usuario reserva un viaje que no puede tener precio — la app muestra $0.00 o da error |
+| **GA-03** | Tarifa bloqueada al inicio vs. recálculo al cruzar franjas horarias | El usuario ve un precio al reservar y otro al terminar el viaje |
 
-### Resumen de Casos de Prueba
-
-| Caso | Escenario | Franja horaria | Velocidad | Cálculo |
-|---|---|---|---|---|
-| p-1 | Costo del viaje compartido | 18:01–22:00 | 25 km/h | 1.4 km ÷ 25 = 3.36 min · × $2.00 = **$6.72** |
-| p-2 | Costo del viaje compartido | 00:01–08:00 | 45 km/h | 2.4 km ÷ 45 = 3.20 min · × $1.50 = **$4.80** |
-| p-3 | Costo del viaje compartido | 08:01–12:00 | 30 km/h | 1.4 km ÷ 30 = 2.80 min · × $2.00 = **$5.60** |
-| p-4 | Costo del viaje compartido | 12:01–18:00 | 40 km/h | 2.6 km ÷ 40 = 3.90 min · × $2.00 = **$7.80** |
-| p-5 | Cambiar transporte a Compartir | 08:01–12:00 | 30 km/h | 2.9 km ÷ 30 = 5.80 min · × $2.00 = **$11.60** |
-| p-6 | Distancia = 0 km (mismo origen y destino) | 08:01–12:00 | — | 0 km → **zona gris** |
-| p-7 | Costo del viaje compartido | 22:01–00:00 | 45 km/h | 1.3 km ÷ 45 = 1.73 min · × $1.50 = **$2.60** |
-
-### Zonas Grises Identificadas
-
-| ID | Ambigüedad | Riesgo |
-|---|---|---|
-| GA-01 | `00:00` aparece en la franja A (00:01–08:00) y en la franja B (22:01–00:00) | Propietario del límite indefinido |
-| GA-02 | Ningún requisito define el comportamiento cuando origen = destino (viaje de 0 km) | Flujo de reserva indefinido |
-| GA-03 | Los requisitos no especifican si la tarifa se bloquea al inicio o se recalcula si el viaje cruza franjas horarias | Riesgo de discrepancia en el costo |
+Todo documentado en `test-cases/analysis/` con razonamiento completo.
 
 ### Archivos del Proyecto
 
-| Archivo | Descripción |
+| Archivo | Qué Contiene |
 |---|---|
-| `test-cases/sprint2_test_design_bilingual.xlsx` | Libro completo: Índice · EC Parte 1 · EC Parte 2 · Casos de prueba · Zonas grises — bilingüe EN/ES |
-| `test-cases/analysis/` | Documentos markdown: análisis de clases de equivalencia y zonas grises |
-
-### Habilidades Demostradas
-
-- ✅ Análisis y desglose de requisitos
-- ✅ Clases de equivalencia — clases válidas e inválidas
-- ✅ Análisis de valores límite — límites inferior y superior por clase
-- ✅ Cálculos explícitos en casos de prueba (distancia · velocidad · costo)
-- ✅ Identificación y documentación formal de zonas grises
-- ✅ Comunicación proactiva de brechas en los requisitos
+| `test-cases/sprint2_test_design_bilingual.xlsx` | Libro completo: Índice, análisis EC, 7 casos con cálculos, zonas grises — bilingüe EN/ES |
+| `test-cases/analysis/` | Documentos markdown: desglose de clases de equivalencia y análisis de zonas grises |
 
 ---
 
-> 📚 Project developed as part of the **TripleTen QA Engineering Bootcamp**
+### La Historia Profesional — Un Párrafo para Entrevistas
+
+> "En mi segundo proyecto, no ejecuté ni una prueba. Analicé los requisitos de una función de viaje compartido que tenía ambigüedades críticas: un mismo horario (medianoche) pertenecía a dos rangos de velocidad distintos, y no se definía qué hacer cuando el origen y el destino eran el mismo. Apliqué clases de equivalencia para los campos del formulario, análisis de valores límite para los rangos de velocidad, y documenté 3 zonas grises formales. El resultado no fueron bugs encontrados — fueron bugs prevenidos antes de escribir una línea de código. Eso es diseño de pruebas: encontrar los agujeros en la especificación antes de que lleguen a producción."
