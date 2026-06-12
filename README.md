@@ -93,10 +93,6 @@ All documented in `test-cases/analysis/` with full reasoning.
 
 ---
 
-### The Professional Story — One Paragraph for Interviews
-
-> "In my second project, I didn't execute a single test. I analyzed the requirements for a carpool feature that had critical ambiguities: the same time (midnight) belonged to two different speed ranges, and there was no definition for what happens when origin and destination are the same. I applied equivalence partitioning for the form fields, boundary value analysis for the speed ranges, and documented 3 formal gray areas. The result wasn't bugs found — it was bugs prevented before a single line of code was written. That's test design: finding holes in the specification before they reach production."
-
 ---
 
 ## 🇪🇸 Español
@@ -183,6 +179,3 @@ Todo documentado en `test-cases/analysis/` con razonamiento completo.
 
 ---
 
-### La Historia Profesional — Un Párrafo para Entrevistas
-
-> "En mi segundo proyecto, no ejecuté ni una prueba. Analicé los requisitos de una función de viaje compartido que tenía ambigüedades críticas: un mismo horario (medianoche) pertenecía a dos rangos de velocidad distintos, y no se definía qué hacer cuando el origen y el destino eran el mismo. Apliqué clases de equivalencia para los campos del formulario, análisis de valores límite para los rangos de velocidad, y documenté 3 zonas grises formales. El resultado no fueron bugs encontrados — fueron bugs prevenidos antes de escribir una línea de código. Eso es diseño de pruebas: encontrar los agujeros en la especificación antes de que lleguen a producción."
