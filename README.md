@@ -7,6 +7,17 @@
 
 🇺🇸 [English](#-english) · 🇪🇸 [Español](#-español)
 
+## 📌 At a glance · En resumen
+
+| | |
+|---|---|
+| **Type · Tipo** | Test design (pre-development) · Diseño de pruebas (antes del desarrollo) |
+| **Context · Contexto** | TripleTen QA Engineering bootcamp, Sprint 2 |
+| **Tools · Herramientas** | Excel, Markdown |
+| **Scope · Alcance** | Carpool feature requirements · Requisitos de la función Carpool |
+| **Result · Resultado** | 7 test cases, 14 equivalence classes, 3 gray areas found · 7 casos, 14 clases de equivalencia, 3 zonas grises detectadas |
+| **Skills · Habilidades** | Equivalence partitioning, boundary value analysis, requirements review · Clases de equivalencia, valores límite, revisión de requisitos |
+
 ---
 
 ## 🇺🇸 English
@@ -179,3 +190,11 @@ Todo documentado en `test-cases/analysis/` con razonamiento completo.
 
 ---
 
+## 📂 Deliverables · Entregables
+
+| File · Archivo | What it contains · Qué contiene |
+|---|---|
+| [`test-cases/sprint2_test_design_bilingual.xlsx`](test-cases/sprint2_test_design_bilingual.xlsx) | Bilingual workbook: analyses, 7 test cases with fare calculations, gray areas · Libro bilingüe: análisis, 7 casos con cálculo de tarifa, zonas grises |
+| [`test-cases/analysis/EC-name-lastname-field.md`](test-cases/analysis/EC-name-lastname-field.md) | Equivalence classes for Name and Last Name · Clases de equivalencia de Nombre y Apellido |
+| [`test-cases/analysis/EC-speed-by-departure-time.md`](test-cases/analysis/EC-speed-by-departure-time.md) | Speed ranges by departure time and boundaries · Rangos de velocidad por hora de salida y límites |
+| [`test-cases/analysis/gray-areas-identified.md`](test-cases/analysis/gray-areas-identified.md) | The 3 requirement ambiguities · Las 3 ambigüedades de los requisitos |
