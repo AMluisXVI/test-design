@@ -1,15 +1,17 @@
-# Test Design — Carpool Feature
+<div align="center">
 
-[![Test Design](https://img.shields.io/badge/Test%20Design-Equivalence%20%26%20BVA-2E5FA3?style=flat-square)](.)
-[![Status](https://img.shields.io/badge/Status-Complete-green?style=flat-square)](.)
-[![Test Cases Designed](https://img.shields.io/badge/Test%20Cases-7-blue?style=flat-square)](.)
-[![Gray Areas](https://img.shields.io/badge/Gray%20Areas-3-orange?style=flat-square)](.)
+<img src=".github/readme/header.svg" width="100%" alt="Test Design — Carpool Feature"/>
+
+[![Test Design](https://img.shields.io/badge/Test%20Design-Equivalence%20%26%20BVA-2E5FA3?style=flat-square&labelColor=000000)](.) [![Status](https://img.shields.io/badge/Status-Complete-3fb950?style=flat-square&labelColor=000000)](.) [![Test Cases Designed](https://img.shields.io/badge/Test%20Cases-7-58a6ff?style=flat-square&labelColor=000000)](.) [![Gray Areas](https://img.shields.io/badge/Gray%20Areas-3-ffb86c?style=flat-square&labelColor=000000)](.)
+
+</div>
 
 🇺🇸 [English](#-english) · 🇪🇸 [Español](#-español)
 
-## 📌 At a glance · En resumen
+<a id="-at-a-glance--en-resumen"></a>
+<img src=".github/readme/s01.svg" width="100%" alt="At a glance · En resumen"/>
 
-| | |
+| Field · Campo | Detail · Detalle |
 |---|---|
 | **Type · Tipo** | Test design (pre-development) · Diseño de pruebas (antes del desarrollo) |
 | **Context · Contexto** | TripleTen QA Engineering bootcamp, Sprint 2 |
@@ -18,9 +20,9 @@
 | **Result · Resultado** | 7 test cases, 14 equivalence classes, 3 gray areas found · 7 casos, 14 clases de equivalencia, 3 zonas grises detectadas |
 | **Skills · Habilidades** | Equivalence partitioning, boundary value analysis, requirements review · Clases de equivalencia, valores límite, revisión de requisitos |
 
----
+<a id="-english"></a>
+<img src=".github/readme/s02.svg" width="100%" alt="English"/>
 
-## 🇺🇸 English
 
 ### The Problem
 
@@ -102,11 +104,9 @@ All documented in `test-cases/analysis/` with full reasoning.
 | `test-cases/sprint2_test_design_bilingual.xlsx` | Full workbook: Index, EC analyses, 7 test cases with cost calculations, gray area documentation — all bilingual EN/ES |
 | `test-cases/analysis/` | Markdown documents: equivalence class breakdowns and gray area deep dives |
 
----
+<a id="-español"></a>
+<img src=".github/readme/s03.svg" width="100%" alt="Español"/>
 
----
-
-## 🇪🇸 Español
 
 ### El Problema
 
@@ -188,9 +188,9 @@ Todo documentado en `test-cases/analysis/` con razonamiento completo.
 | `test-cases/sprint2_test_design_bilingual.xlsx` | Libro completo: Índice, análisis EC, 7 casos con cálculos, zonas grises — bilingüe EN/ES |
 | `test-cases/analysis/` | Documentos markdown: desglose de clases de equivalencia y análisis de zonas grises |
 
----
+<a id="-deliverables--entregables"></a>
+<img src=".github/readme/s04.svg" width="100%" alt="Deliverables · Entregables"/>
 
-## 📂 Deliverables · Entregables
 
 | File · Archivo | What it contains · Qué contiene |
 |---|---|
@@ -198,3 +198,16 @@ Todo documentado en `test-cases/analysis/` con razonamiento completo.
 | [`test-cases/analysis/EC-name-lastname-field.md`](test-cases/analysis/EC-name-lastname-field.md) | Equivalence classes for Name and Last Name · Clases de equivalencia de Nombre y Apellido |
 | [`test-cases/analysis/EC-speed-by-departure-time.md`](test-cases/analysis/EC-speed-by-departure-time.md) | Speed ranges by departure time and boundaries · Rangos de velocidad por hora de salida y límites |
 | [`test-cases/analysis/gray-areas-identified.md`](test-cases/analysis/gray-areas-identified.md) | The 3 requirement ambiguities · Las 3 ambigüedades de los requisitos |
+
+<br>
+
+<div align="center">
+
+<a href="https://github.com/AMluisXVI"><img src="https://img.shields.io/badge/MORE_PROJECTS-000000?style=flat-square&logo=github&logoColor=e6edf3"/></a>
+<a href="https://amluisxvi.github.io"><img src="https://img.shields.io/badge/PORTFOLIO-000000?style=flat-square&logo=googlechrome&logoColor=ffb86c"/></a>
+<a href="https://www.linkedin.com/in/amluis16/"><img src="https://img.shields.io/badge/LINKEDIN-000000?style=flat-square&logo=linkedin&logoColor=58a6ff"/></a>
+
+<br><br>
+<img src=".github/readme/footer.svg" width="100%"/>
+
+</div>
